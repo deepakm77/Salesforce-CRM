@@ -1,0 +1,9 @@
+name,email,phone,company,source,industry,deal_value
+Alice Johnson,alice@globalfinance.com,+1-555-0201,Global Finance Ltd,REFERRAL,Finance,120000
+Bob Martinez,bob@healthplus.org,+1-555-0202,HealthPlus,WEBSITE,Healthcare,45000
+Carol White,carol@techstart.io,+1-555-0203,TechStart,TRADE_SHOW,Technology,200000
+David Lee,david@manufactory.com,+1-555-0204,ManuFactory,COLD_CALL,Manufacturing,80000
+Emma Davis,emma@retailgiant.com,+1-555-0205,RetailGiant,EMAIL_CAMPAIGN,Retail,30000
+Frank Wilson,frank@edulearn.org,+1-555-0206,EduLearn,SOCIAL_MEDIA,Education,15000
+Grace Taylor,grace@datasystems.com,+1-555-0207,DataSystems,REFERRAL,Technology,95000
+Henry Brown,henry@cloudbase.io,+1-555-0208,CloudBase,WEBSITE,Technology,175000

@@ -1,0 +1,111 @@
+erDiagram
+    User {
+        uuid id PK
+        string name
+        string email UK
+        string password
+        enum role "ADMIN|MANAGER|SALES_REP"
+        string avatar
+        boolean isActive
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    Lead {
+        uuid id PK
+        string name
+        string company
+        string email
+        string phone
+        enum source "WEBSITE|REFERRAL|COLD_CALL|..."
+        string industry
+        enum status "NEW|CONTACTED|QUALIFIED|PROPOSAL|NEGOTIATION|WON|LOST"
+        int leadScore
+        float dealValue
+        string notes
+        string[] tags
+        string lostReason
+        datetime wonDate
+        datetime lostDate
+        datetime lastContactedAt
+        uuid assignedToId FK
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    Interaction {
+        uuid id PK
+        uuid leadId FK
+        uuid userId FK
+        enum type "CALL|EMAIL|MEETING|NOTE|TASK"
+        string subject
+        string notes
+        int duration
+        string outcome
+        datetime createdAt
+    }
+
+    Meeting {
+        uuid id PK
+        uuid leadId FK
+        uuid userId FK
+        string title
+        string description
+        datetime startTime
+        datetime endTime
+        string meetingLink
+        string platform
+        string status
+        datetime createdAt
+    }
+
+    Document {
+        uuid id PK
+        uuid leadId FK
+        string name
+        string url
+        string mimeType
+        int size
+        datetime uploadedAt
+    }
+
+    Reminder {
+        uuid id PK
+        uuid leadId FK
+        uuid userId FK
+        string title
+        string description
+        datetime dueDate
+        boolean isDone
+        datetime createdAt
+    }
+
+    ActivityLog {
+        uuid id PK
+        uuid leadId FK
+        uuid userId FK
+        string action
+        json details
+        datetime createdAt
+    }
+
+    StatusHistory {
+        uuid id PK
+        uuid leadId FK
+        enum fromStatus
+        enum toStatus
+        datetime changedAt
+        uuid changedById
+    }
+
+    User ||--o{ Lead : "assigned to"
+    User ||--o{ Interaction : "logs"
+    User ||--o{ Meeting : "schedules"
+    User ||--o{ ActivityLog : "generates"
+    User ||--o{ Reminder : "creates"
+    Lead ||--o{ Interaction : "has"
+    Lead ||--o{ Meeting : "has"
+    Lead ||--o{ Document : "has"
+    Lead ||--o{ Reminder : "has"
+    Lead ||--o{ ActivityLog : "tracked in"
+    Lead ||--o{ StatusHistory : "has"

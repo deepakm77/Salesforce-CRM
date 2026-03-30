@@ -1,0 +1,207 @@
+{
+  "info": {
+    "name": "SalesForge CRM API",
+    "description": "Complete API collection for the Sales Lead Management CRM",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "leadId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [{ "listen": "test", "script": { "exec": ["const res = pm.response.json();", "if(res.data?.token) pm.collectionVariables.set('token', res.data.token);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@crm.com\",\n  \"password\": \"admin123\"\n}" }
+          }
+        },
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"New User\",\n  \"email\": \"newuser@crm.com\",\n  \"password\": \"password123\",\n  \"role\": \"SALES_REP\"\n}" }
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Leads",
+      "item": [
+        {
+          "name": "Get All Leads",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/leads?page=1&limit=10&status=NEW",
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "status", "value": "NEW", "disabled": true },
+                { "key": "source", "value": "WEBSITE", "disabled": true },
+                { "key": "search", "value": "acme", "disabled": true },
+                { "key": "sortBy", "value": "leadScore" },
+                { "key": "sortOrder", "value": "desc" }
+              ],
+              "host": ["{{baseUrl}}"],
+              "path": ["leads"]
+            }
+          }
+        },
+        {
+          "name": "Get Kanban Board",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/leads/kanban"
+          }
+        },
+        {
+          "name": "Get Lead by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/leads/{{leadId}}"
+          }
+        },
+        {
+          "name": "Create Lead",
+          "event": [{ "listen": "test", "script": { "exec": ["const res = pm.response.json();", "if(res.data?.id) pm.collectionVariables.set('leadId', res.data.id);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/leads",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane.doe@techcorp.com\",\n  \"phone\": \"+1 555 0101\",\n  \"company\": \"TechCorp Inc\",\n  \"source\": \"REFERRAL\",\n  \"industry\": \"Technology\",\n  \"status\": \"NEW\",\n  \"dealValue\": 75000,\n  \"notes\": \"Interested in enterprise plan\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Lead",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/leads/{{leadId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"CONTACTED\",\n  \"dealValue\": 90000\n}" }
+          }
+        },
+        {
+          "name": "Update Lead Status (Kanban)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/leads/{{leadId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"QUALIFIED\"\n}" }
+          }
+        },
+        {
+          "name": "Import Leads (CSV)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/leads/import",
+            "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": "/path/to/leads.csv" }] }
+          }
+        },
+        {
+          "name": "Delete Lead",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/leads/{{leadId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Interactions",
+      "item": [
+        {
+          "name": "Get Interactions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/interactions?leadId={{leadId}}", "host": ["{{baseUrl}}"], "path": ["interactions"], "query": [{ "key": "leadId", "value": "{{leadId}}" }] }
+          }
+        },
+        {
+          "name": "Log Interaction",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/interactions",
+            "body": { "mode": "raw", "raw": "{\n  \"leadId\": \"{{leadId}}\",\n  \"type\": \"CALL\",\n  \"subject\": \"Discovery call\",\n  \"notes\": \"Discussed requirements and budget. Very interested.\",\n  \"duration\": 30,\n  \"outcome\": \"Schedule demo next week\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Meetings",
+      "item": [
+        {
+          "name": "Get Meetings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/meetings?upcoming=true", "host": ["{{baseUrl}}"], "path": ["meetings"], "query": [{ "key": "upcoming", "value": "true" }] }
+          }
+        },
+        {
+          "name": "Schedule Meeting",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/meetings",
+            "body": { "mode": "raw", "raw": "{\n  \"leadId\": \"{{leadId}}\",\n  \"title\": \"Product Demo\",\n  \"description\": \"Showing core features\",\n  \"startTime\": \"2025-04-01T14:00:00.000Z\",\n  \"endTime\": \"2025-04-01T15:00:00.000Z\",\n  \"platform\": \"zoom\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        { "name": "Summary", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/analytics/summary" } },
+        { "name": "Pipeline Data", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/analytics/pipeline" } },
+        { "name": "Source Performance", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/analytics/source-performance" } },
+        { "name": "Team Performance", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/analytics/team-performance" } },
+        { "name": "Win/Loss Analysis", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/analytics/win-loss" } },
+        { "name": "Export to Excel", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{baseUrl}}/analytics/export?type=leads", "host": ["{{baseUrl}}"], "path": ["analytics", "export"], "query": [{ "key": "type", "value": "leads" }] } } }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        { "name": "Get All Users", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/users" } },
+        {
+          "name": "Create User (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/users",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sales Person\",\n  \"email\": \"salesperson@crm.com\",\n  \"password\": \"secure123\",\n  \"role\": \"SALES_REP\"\n}" }
+          }
+        },
+        { "name": "Activity Log", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/users/activity-log" } }
+      ]
+    }
+  ]
+}

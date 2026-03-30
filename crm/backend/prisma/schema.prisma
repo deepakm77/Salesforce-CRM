@@ -1,0 +1,170 @@
+// This is your Prisma schema file
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  SALES_REP
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+}
+
+enum LeadSource {
+  WEBSITE
+  REFERRAL
+  COLD_CALL
+  EMAIL_CAMPAIGN
+  SOCIAL_MEDIA
+  TRADE_SHOW
+  OTHER
+}
+
+enum InteractionType {
+  CALL
+  EMAIL
+  MEETING
+  NOTE
+  TASK
+}
+
+model User {
+  id            String    @id @default(uuid())
+  name          String
+  email         String    @unique
+  password      String
+  role          Role      @default(SALES_REP)
+  avatar        String?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  leads         Lead[]    @relation("AssignedTo")
+  interactions  Interaction[]
+  meetings      Meeting[]
+  activities    ActivityLog[]
+  reminders     Reminder[]
+}
+
+model Lead {
+  id            String      @id @default(uuid())
+  name          String
+  company       String?
+  email         String
+  phone         String?
+  source        LeadSource  @default(WEBSITE)
+  industry      String?
+  status        LeadStatus  @default(NEW)
+  leadScore     Int         @default(0)
+  dealValue     Float?
+  notes         String?
+  tags          String[]    @default([])
+  lostReason    String?
+  wonDate       DateTime?
+  lostDate      DateTime?
+
+  assignedToId  String?
+  assignedTo    User?       @relation("AssignedTo", fields: [assignedToId], references: [id])
+
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  lastContactedAt DateTime?
+
+  interactions  Interaction[]
+  meetings      Meeting[]
+  documents     Document[]
+  reminders     Reminder[]
+  activities    ActivityLog[]
+  statusHistory StatusHistory[]
+}
+
+model StatusHistory {
+  id          String      @id @default(uuid())
+  leadId      String
+  lead        Lead        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  fromStatus  LeadStatus?
+  toStatus    LeadStatus
+  changedAt   DateTime    @default(now())
+  changedById String?
+}
+
+model Interaction {
+  id          String          @id @default(uuid())
+  leadId      String
+  lead        Lead            @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User            @relation(fields: [userId], references: [id])
+  type        InteractionType
+  subject     String?
+  notes       String
+  duration    Int?            // in minutes
+  outcome     String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+model Meeting {
+  id            String    @id @default(uuid())
+  leadId        String
+  lead          Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  title         String
+  description   String?
+  startTime     DateTime
+  endTime       DateTime
+  meetingLink   String?
+  platform      String?   // zoom, google_meet, etc.
+  status        String    @default("scheduled") // scheduled, completed, cancelled
+  createdAt     DateTime  @default(now())
+}
+
+model Document {
+  id          String    @id @default(uuid())
+  leadId      String
+  lead        Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  name        String
+  url         String
+  mimeType    String
+  size        Int
+  uploadedAt  DateTime  @default(now())
+}
+
+model Reminder {
+  id          String    @id @default(uuid())
+  leadId      String
+  lead        Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  title       String
+  description String?
+  dueDate     DateTime
+  isDone      Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+}
+
+model ActivityLog {
+  id          String    @id @default(uuid())
+  leadId      String?
+  lead        Lead?     @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  action      String
+  details     Json?
+  createdAt   DateTime  @default(now())
+}
